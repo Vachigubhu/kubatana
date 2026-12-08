@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" role="img" aria-labelledby="title">
+  <title id="title">Kubatana Primary School crest</title>
+  <circle cx="90" cy="90" r="86" fill="#14532D"/>
+  <circle cx="90" cy="90" r="79" fill="#FAFAF8" stroke="#C2B280" stroke-width="4"/>
+  <path d="M90 20C56 24 38 41 35 46v42c0 31 22 51 55 68 33-17 55-37 55-68V46c-3-5-21-22-55-26z" fill="#fff" stroke="#38453c" stroke-width="4"/>
+  <path d="M49 51h82v12H49z" fill="#14532D"/>
+  <text x="90" y="60" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="7" font-weight="700">KUBATANA PRIMARY SCHOOL</text>
+  <path d="M90 72l7 13 14 2-10 10 2 14-13-7-13 7 2-14-10-10 14-2z" fill="#EAB308" stroke="#14532D" stroke-width="2"/>
+  <path d="M57 115h66M64 124h52M73 133h34" stroke="#14532D" stroke-width="3" stroke-linecap="round"/>
+  <path d="M69 118l13 12 8-7 8 7 13-12" fill="none" stroke="#A16207" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M57 147h66" stroke="#14532D" stroke-width="2"/>
+  <text x="90" y="158" text-anchor="middle" fill="#14532D" font-family="Arial,sans-serif" font-size="8" font-weight="700">UNITY IS STRENGTH</text>
+</svg>

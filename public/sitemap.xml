@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DEMO domain only: replace kubatana-primary-school.example with the verified production domain before launch. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://kubatana-primary-school.example/</loc></url>
+  <url><loc>https://kubatana-primary-school.example/about</loc></url>
+  <url><loc>https://kubatana-primary-school.example/academics</loc></url>
+  <url><loc>https://kubatana-primary-school.example/admissions</loc></url>
+  <url><loc>https://kubatana-primary-school.example/student-life</loc></url>
+  <url><loc>https://kubatana-primary-school.example/news</loc></url>
+  <url><loc>https://kubatana-primary-school.example/support</loc></url>
+  <url><loc>https://kubatana-primary-school.example/contact</loc></url>
+</urlset>

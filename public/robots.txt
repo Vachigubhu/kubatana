@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# DEMO domain only: replace with the verified production domain before launch.
+Sitemap: https://kubatana-primary-school.example/sitemap.xml
