@@ -1,4 +1,4 @@
-import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { notices as demoNotices, type Notice } from "../data/notices";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
@@ -7,9 +7,11 @@ export interface NoticesState {
   isLoading: boolean;
   isDemo: boolean;
   error: string | null;
+  refreshNotices: () => Promise<void>;
 }
 
 const NoticesContext = createContext<NoticesState | null>(null);
+type NoticesDataState = Omit<NoticesState, "refreshNotices">;
 
 export function NoticesProvider({ children }: { children: ReactNode }) {
   const state = useLoadNotices();
@@ -31,68 +33,60 @@ export function formatNoticeDate(date: string, isDemo = false): string {
 }
 
 function useLoadNotices(): NoticesState {
-  const [state, setState] = useState<NoticesState>({
+  const [state, setState] = useState<NoticesDataState>({
     notices: demoNotices,
     isLoading: isSupabaseConfigured,
     isDemo: true,
     error: null,
   });
 
-  useEffect(() => {
+  const refreshNotices = useCallback(async () => {
     const client = supabase;
     if (!client) {
-      setState({ notices: demoNotices, isLoading: false, isDemo: true, error: null });
+      setState((current) => ({ ...current, notices: demoNotices, isLoading: false, isDemo: true, error: null }));
       return;
     }
 
-    let active = true;
-    const loadNotices = async () => {
+    setState((current) => ({ ...current, isLoading: true }));
+    try {
       const { data, error } = await client
         .from("notices")
         .select("id, title, date, category, summary, featured, is_demo")
         .order("date", { ascending: false });
 
-      if (!active) return;
       if (error) {
-        setState({
-          notices: demoNotices,
-          isLoading: false,
-          isDemo: true,
-          error: `Live notices could not be loaded: ${error.message}`,
-        });
+        setState((current) => ({ ...current, notices: demoNotices, isLoading: false, isDemo: true, error: `Live notices could not be loaded: ${error.message}` }));
         return;
       }
 
-      setState({
-        notices: (data ?? []).map((notice) => ({
-          id: notice.id,
-          title: notice.title,
-          date: notice.date,
-          category: notice.category,
-          summary: notice.summary,
-          featured: notice.featured,
-          isDemo: notice.is_demo,
-        })),
+      const liveNotices = (data ?? []).map((notice) => ({
+        id: notice.id,
+        title: notice.title,
+        date: notice.date,
+        category: notice.category,
+        summary: notice.summary,
+        featured: notice.featured,
+        isDemo: notice.is_demo,
+      }));
+      setState((current) => ({
+        ...current,
+        notices: liveNotices.length ? liveNotices : demoNotices,
         isLoading: false,
-        isDemo: false,
+        isDemo: liveNotices.length === 0,
         error: null,
-      });
-    };
-
-    void loadNotices().catch((error: unknown) => {
-      if (!active) return;
-      setState({
+      }));
+    } catch (error: unknown) {
+      setState((current) => ({
+        ...current,
         notices: demoNotices,
         isLoading: false,
         isDemo: true,
         error: error instanceof Error ? error.message : "An unexpected error occurred while loading notices.",
-      });
-    });
-
-    return () => {
-      active = false;
-    };
+      }));
+    }
   }, []);
 
-  return state;
+  useEffect(() => { void refreshNotices(); }, [refreshNotices]);
+
+  return { ...state, refreshNotices };
 }

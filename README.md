@@ -26,15 +26,15 @@ The deployable output is in `dist/`.
 - Support projects: `src/data/supportProjects.ts`
 - The displayed leadership names, 2027 calendar dates, fees and project progress are illustrative demo values. Verify and replace them with school-approved information before presenting the website as an official source.
 - Phone, WhatsApp, email and payment channels are intentionally not configured; add only verified official details.
-- Replace placeholder art in `public/assets/` with consented, optimized WebP or SVG files.
+- The Student Life and News galleries include the three supplied school photographs in `public/assets/`. Confirm appropriate parent/guardian consent before public deployment; avoid identifying learners by name. Replace or supplement these sample images with approved, optimized WebP files as needed.
 - Replace the reserved `.example` domain in `public/robots.txt` and `public/sitemap.xml` with the verified production domain before launch.
 
-## Staff-managed notices (Supabase)
+## Staff dashboard and public content (Supabase)
 
-The site shows clearly labelled sample notices until Supabase is configured. To enable staff editing:
+The website shows clearly labelled sample notices, events, document listings, gallery images and site settings until live records are configured. To enable staff management:
 
 1. Create a Supabase project.
-2. In the Supabase SQL Editor, run `supabase/schema.sql`. It creates the notices table, row-level access policies, and four sample notices marked as demo content.
+2. In the Supabase SQL Editor, run `supabase/schema.sql`. It creates the content tables, row-level access policies, Storage buckets and four sample notices marked as demo content.
 3. In Supabase Authentication, create an account for each staff member who may edit notices. Do not enable public sign-ups.
 4. Add each approved account to `public.staff_users` using its Auth user ID and email:
 
@@ -45,9 +45,23 @@ The site shows clearly labelled sample notices until Supabase is configured. To 
 
 5. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the Supabase project settings. The anon/publishable key is intended for browser use; **never put a service-role key in the frontend or repository**.
 6. Restart locally with `npm run dev`. In production, set the same two variables in the hosting provider's environment settings and redeploy.
-7. Staff sign in at `/admin` to publish, edit or delete notices. Editing a demo notice converts it to a regular notice. New notices are live immediately.
+7. Staff sign in at `/admin` to manage notices, events, documents, the photo gallery, inquiries and site settings. New content is live immediately.
 
-The SQL policies allow public read access but restrict create/update/delete operations to user IDs explicitly added to `staff_users`. Demo notices are labelled in the public site so they are not mistaken for verified school announcements.
+The SQL policies allow public read access to published website content and form submissions, but restrict content management and inquiry access to user IDs explicitly added to `staff_users`. Public enquiries are created with the `Pending` status. Demo content is labelled so it is not mistaken for verified school information.
+
+### Supabase schema expected by the frontend
+
+| Table | Columns used |
+| --- | --- |
+| `staff_users` | `user_id` (UUID, auth user ID), `email` |
+| `notices` | `id`, `title`, `date`, `category`, `summary`, `featured`, `is_demo`, `created_at`, `updated_at` |
+| `events` | `id`, `title`, `date`, `time`, `location`, `category`, `description`, `is_demo`, `created_at`, `updated_at` |
+| `documents` | `id`, `title`, `category`, `file_path`, `is_demo`, `created_at` |
+| `gallery` | `id`, `title`, `caption`, `category`, `file_path`, `is_demo`, `created_at` |
+| `inquiries` | `id`, `name`, `contact`, `learner_name`, `stage`, `subject`, `message`, `source`, `status`, `created_at` |
+| `site_settings` | `id` (fixed to `1`), `announcement_enabled`, `announcement_message`, `admissions_open`, `admissions_note`, `updated_at` |
+
+The frontend expects two public Storage buckets: **`school-documents`** (PDF, maximum 10 MB) and **`school-gallery`** (JPG/PNG/WebP, maximum 5 MB). `supabase/schema.sql` creates these buckets and the associated public-read and staff-write policies. Live document and gallery records store the object path in `file_path`; their public URLs are derived from Storage.
 
 ## Deploy free
 
